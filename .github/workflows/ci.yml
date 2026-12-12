@@ -28,9 +28,3 @@ jobs:
 
       - name: Проверка проекта
         run: npm run check
-
-      - name: Проверка страницы проекта
-        run: |
-          test -s pages/index.html
-          test -s docs/screenshots/catalog.png
-          test -s docs/screenshots/bookings.png

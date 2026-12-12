@@ -1,7 +1,6 @@
 import type { Booking, CatalogItem } from '../models/types.ts'
 import { isQuantity } from './validation.ts'
 
-
 export function getRemaining(item: CatalogItem, bookings: readonly Booking[]): number {
   const reserved = bookings
     .filter((booking) => booking.itemId === item.id && booking.status === 'active')

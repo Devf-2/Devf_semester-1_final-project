@@ -34,7 +34,6 @@ export interface Booking extends BookingInput {
   createdAt: string
 }
 
-
 export interface Draft {
   itemId: string
   name: string
