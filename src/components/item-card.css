@@ -1,0 +1,115 @@
+/* Отдельный CSS импортируется в Shadow DOM через ?inline; Stylelint проверяет этот файл. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d7dfd8;
+  background: white;
+  border-radius: 8px;
+  padding: 1.3rem;
+  color: #202c29;
+  transition: border-color 150ms ease;
+}
+
+.card--selected {
+  border-color: #1d5e43;
+  box-shadow: inset 0 0 0 1px #1d5e43;
+}
+
+.card__category {
+  align-self: start;
+  margin: 0 0 1rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #375d46;
+  background: #edf3e8;
+  border-radius: 5px;
+  padding: 0.3rem 0.55rem;
+}
+
+.card__category--sensors {
+  background: #e9f0f8;
+  color: #385b80;
+}
+
+.card__category--programming {
+  background: #f2ecf7;
+  color: #6a4581;
+}
+
+.card__title {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin: 0 0 0.7rem;
+  letter-spacing: -0.025em;
+}
+
+.card__label {
+  font-size: 0.75rem;
+  color: #586860;
+  margin: 0 0 0.25rem;
+}
+
+.card__feature {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0 0 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid #e6ebe7;
+}
+
+.card__remaining {
+  font-size: 0.8rem;
+  color: #586860;
+}
+
+.card__button {
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1d5e43;
+  background: #f1f5ef;
+  border: 1px solid #d4dfd1;
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+}
+
+.card__button:hover {
+  background: #e2ecde;
+}
+
+.card__button:focus-visible {
+  outline: 3px solid #a34a15;
+  outline-offset: 3px;
+}
+
+.card__button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
