@@ -5,7 +5,7 @@
 
 
 ## Документация
-
+- [Страница проекта](https://devf-2.github.io/Devf_semester-1_final-project/).
 - [ТЗ проекта](<docs/ТЗ проекта.md>): цель, сценарии и принятые решения.
 - [Проверки проекта](<docs/Проверки проекта.md>): фактические результаты, условия и ограничения.
 - Исходное задание: [требования](docs/Требования.md), [API](<docs/Данные и API.md>),
@@ -106,12 +106,18 @@ $env:APP_PORT = '3002'
 docker compose up --build
 ```
 
-Остановка и просмотр логов:
+Просмотр логов:
+
+```powershell
+docker compose logs app
+```
+
+Остановка приложения:
 
 ```powershell
 docker compose down
-docker compose logs app
 ```
+Данные сохраняются при остановке контейнера.
 
 Явный сброс учебных данных контейнера:
 
@@ -121,11 +127,35 @@ docker compose run --rm app node server/seed.mjs
 docker compose up -d
 ```
 
+
+## Запуск готового Docker образа
+
+После публикации образа в GitHub Container Registry:
+
+```powershell
+docker pull ghcr.io/devf-2/robopolka:latest
+docker run -d --name robopolka -p 127.0.0.1:3000:3000 -v robot-data:/app/.runtime ghcr.io/devf-2/robopolka:latest
+```
+
+Адрес приложения: http://127.0.0.1:3000.
+
+Остановка и повторный запуск:
+
+```powershell
+docker stop robopolka
+docker start robopolka
+```
+
+Для запуска конкретной версии вместо `latest` используется полный SHA коммита.
+
+
 ## Локальный сброс данных
 
 Остановить сервер и выполнить команду:
 
+```powershell
 npm run seed
+```
 
 Команда восстанавливает исходный каталог и удаляет все заявки.
 
@@ -149,7 +179,7 @@ npm run seed
 Обработчик кнопки подключается в `connectedCallback` и снимается в `disconnectedCallback`.
 Стили лежат в отдельном CSS-файле, который проверяет Stylelint и Vite вставляет в Shadow DOM.
 Контроллер не ищет внутренние кнопки карточки.
-Для хранения карточек используется `Map<string, ItemCard>`.
+Для хранения карточек используется `Map<string, ItemCard>`. Первый параметр задаёт тип ключа (id комплекта), второй - тип значения (карточка).
 
 ### Хранилища браузера
 
@@ -187,8 +217,24 @@ item-a,"Первые передачи, набор",mechanics,5
 item-b,"Платформа ""Старт""",mechanics,8
 ```
 
+## CI/CD
+
+Для автоматизации используется GitHub Actions.
+
+- `ci.yml` запускает установку зависимостей, проверки и сборку проекта.
+- `pages.yml` публикует страницу проекта на GitHub Pages.
+
+Проверки выполняются при push в dev и master, а также при создании
+Pull Request в master. После успешной проверки основной ветки
+Docker образ публикуется в GitHub Container Registry.
+
+
 ## Ограничения
 
 Сервер рассчитан на один процесс Node.js и последовательную
 обработку запросов. Данные хранятся в JSON-файле.
 Все заявки общие, регистрация пользователей отсутствует.
+
+## Источник изображения
+
+[Dreamstime](https://ru.dreamstime.com/)
