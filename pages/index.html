@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Робополка</title>
+    <style>
+      body {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #242d29;
+        background: #f5f7f5;
+      }
+
+      h1,
+      h2,
+      a {
+        color: #315e46;
+      }
+
+      h2 {
+        margin-top: 32px;
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        border: 1px solid #d5ddd7;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      pre {
+        padding: 16px;
+        background: #e5ebe6;
+        border-radius: 8px;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <h1>Робополка</h1>
+      <p>Тема 22. Клуб учебной робототехники.</p>
+
+      <p>
+        Учебный сервис для бронирования комплектов робототехники. Пользователь может найти комплект,
+        посмотреть доступное количество, оформить заявку и при необходимости отменить её.
+      </p>
+
+      <h2>Возможности</h2>
+      <ul>
+        <li>Поиск и фильтрация комплектов по категориям.</li>
+        <li>Просмотр описания и доступного количества.</li>
+        <li>Создание и отмена заявок.</li>
+        <li>Сохранение черновика формы.</li>
+      </ul>
+
+      <h2>Каталог</h2>
+      <img src="screenshots/catalog.png" alt="Каталог комплектов" />
+
+      <h2>Заявки</h2>
+      <img src="screenshots/bookings.png" alt="Список заявок" />
+
+      <h2>Технологии</h2>
+      <p>HTML, CSS, TypeScript, Node.js, Vite, Vitest, Docker.</p>
+
+      <h2>Запуск проекта</h2>
+      <p>Скачайте репозиторий и выполните команды в папке проекта.</p>
+
+      <pre><code>npm ci
+npm run build
+npm start</code></pre>
+
+      <p>После запуска откройте http://127.0.0.1:3000.</p>
+
+      <h2>Запуск через Docker</h2>
+      <pre><code>docker compose up --build</code></pre>
+
+      <h2>Ссылки</h2>
+      <ul>
+        <li>
+          <a href="https://github.com/Devf-2/Devf_semester-1_final-project">
+            Репозиторий проекта
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/Devf-2/Devf_semester-1_final-project/releases">
+            Выпуски проекта
+          </a>
+        </li>
+      </ul>
+    </main>
+  </body>
+</html>

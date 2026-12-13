@@ -3,14 +3,262 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Старт семестрового проекта</title>
+    <meta
+      name="description"
+      content="Учебный клуб робототехники: выбор и резервирование комплектов для занятий."
+    />
+    <title>Робополка - бронирование комплектов</title>
   </head>
   <body>
-    <main>
-      <h1>Стартовый проект</h1>
-      <p id="startup-status">Модуль TypeScript ещё не подключён.</p>
-      <p>Задание и требования находятся в README.md.</p>
+    <a class="skip-link" href="#catalog">Перейти к каталогу</a>
+    <header class="header">
+      <a class="header__brand" href="#" aria-label="Робополка, начало страницы">Робополка</a>
+      <nav class="header__nav" aria-label="Разделы страницы">
+        <a href="#catalog">Комплекты</a><a href="#bookings">Заявки</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Клуб учебной робототехники</h1>
+          <p class="intro__description">Бронирование комплектов для занятий.</p>
+        </div>
+        <img
+          class="intro__photo"
+          src="./src/assets/robotics-club.png"
+          width="800"
+          height="534"
+          alt="Ученик в защитных очках собирает робота на колёсах"
+        />
+      </section>
+
+      <div
+        id="storage-message"
+        class="notice notice--warning"
+        role="status"
+        data-testid="storage-message"
+        hidden
+      ></div>
+      <div class="toolbar">
+        <p
+          id="data-message"
+          class="toolbar__message"
+          role="status"
+          data-testid="data-message"
+          aria-live="polite"
+        >
+          Загружаем каталог и заявки...
+        </p>
+        <button id="refresh" class="button button--quiet" type="button" data-testid="refresh">
+          Обновить данные
+        </button>
+      </div>
+
+      <div class="workspace">
+        <section id="catalog" class="catalog" aria-labelledby="catalog-title" data-testid="catalog">
+          <div class="section-heading">
+            <h2 id="catalog-title">Каталог комплектов</h2>
+            <span
+              id="result-count"
+              class="section-heading__count"
+              data-testid="result-count"
+              aria-live="polite"
+            ></span>
+          </div>
+          <div class="filters">
+            <div class="field filters__search">
+              <label for="search">Поиск по названию</label
+              ><input
+                id="search"
+                type="search"
+                placeholder="Например, передача"
+                data-testid="search"
+              />
+            </div>
+            <div class="field">
+              <label for="category">Категория</label
+              ><select id="category" data-testid="category">
+                <option value="">Все категории</option>
+                <option value="mechanics">Механика</option>
+                <option value="sensors">Датчики</option>
+                <option value="programming">Программирование</option>
+              </select>
+            </div>
+          </div>
+          <div class="catalog__tools">
+            <button
+              id="reset-filters"
+              class="text-button"
+              type="button"
+              data-testid="reset-filters"
+            >
+              Сбросить фильтры
+            </button>
+          </div>
+          <div id="catalog-empty" class="empty" data-testid="catalog-empty" hidden></div>
+          <div id="items" class="catalog__grid" data-testid="items"></div>
+        </section>
+
+        <aside class="reservation" aria-label="Выбор комплекта и бронирование">
+          <section class="details" aria-labelledby="details-title" data-testid="details">
+            <h2 id="details-title" tabindex="-1" data-testid="details-title">Комплект не выбран</h2>
+            <p id="details-description" class="details__description">
+              Выберите комплект в каталоге, чтобы посмотреть описание и остаток.
+            </p>
+            <dl id="details-facts" class="details__facts" hidden>
+              <div>
+                <dt>Учебная задача</dt>
+                <dd id="details-feature"></dd>
+              </div>
+              <div>
+                <dt>Доступно</dt>
+                <dd id="details-remaining" data-testid="details-remaining"></dd>
+              </div>
+            </dl>
+          </section>
+          <section class="booking-form" aria-labelledby="form-title">
+            <h2 id="form-title">Забронировать</h2>
+            <p id="form-selection" class="booking-form__hint" data-testid="form-selection">
+              Сначала выберите комплект в каталоге.
+            </p>
+            <form id="booking-form" novalidate data-testid="booking-form">
+              <p
+                id="error-itemId"
+                class="field__error"
+                data-testid="error-itemId"
+                tabindex="-1"
+                role="alert"
+              ></p>
+              <div class="field">
+                <label for="name">Имя</label
+                ><input
+                  id="name"
+                  name="name"
+                  autocomplete="name"
+                  required
+                  maxlength="60"
+                  aria-describedby="error-name"
+                  data-testid="name"
+                />
+                <p id="error-name" class="field__error" data-testid="error-name"></p>
+              </div>
+              <div class="field">
+                <label for="email">Email</label
+                ><input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  maxlength="120"
+                  placeholder="name@example.com"
+                  aria-describedby="error-email"
+                  data-testid="email"
+                />
+                <p id="error-email" class="field__error" data-testid="error-email"></p>
+              </div>
+              <div class="field">
+                <label for="quantity">Количество</label
+                ><input
+                  id="quantity"
+                  name="quantity"
+                  type="text"
+                  inputmode="numeric"
+                  value="1"
+                  required
+                  aria-describedby="quantity-hint error-quantity"
+                  data-testid="quantity"
+                />
+                <p id="quantity-hint" class="field__hint"></p>
+                <p id="error-quantity" class="field__error" data-testid="error-quantity"></p>
+              </div>
+              <div class="field">
+                <label for="comment"
+                  >Комментарий <span class="field__optional">необязательно</span></label
+                ><textarea
+                  id="comment"
+                  name="comment"
+                  rows="3"
+                  maxlength="200"
+                  placeholder="Комментарий к заявке"
+                  aria-describedby="error-comment"
+                  data-testid="comment"
+                ></textarea>
+                <p id="error-comment" class="field__error" data-testid="error-comment"></p>
+              </div>
+              <button id="submit" class="button button--primary" type="submit" data-testid="submit">
+                Забронировать комплект
+              </button>
+              <div class="booking-form__actions">
+                <button id="save-draft" class="text-button" type="button" data-testid="save-draft">
+                  Сохранить черновик</button
+                ><button id="clear-form" class="text-button" type="button" data-testid="clear-form">
+                  Очистить форму
+                </button>
+              </div>
+              <p
+                id="form-message"
+                class="feedback"
+                tabindex="-1"
+                role="status"
+                aria-live="polite"
+                data-testid="form-message"
+              ></p>
+              <button
+                id="form-retry"
+                class="text-button"
+                type="button"
+                data-testid="form-retry"
+                hidden
+              >
+                Обновить данные
+              </button>
+            </form>
+          </section>
+        </aside>
+      </div>
+
+      <section id="bookings" class="bookings" aria-labelledby="bookings-title">
+        <div class="section-heading">
+          <h2 id="bookings-title">Заявки клуба</h2>
+          <span
+            id="booking-count"
+            class="section-heading__count"
+            data-testid="booking-count"
+          ></span>
+        </div>
+        <p class="bookings__hint">
+          Общий список без личных кабинетов. Отменённые заявки остаются в истории.
+        </p>
+        <p
+          id="bookings-message"
+          class="feedback"
+          role="status"
+          tabindex="-1"
+          data-testid="bookings-message"
+        ></p>
+        <button
+          id="bookings-retry"
+          class="text-button"
+          type="button"
+          data-testid="bookings-retry"
+          hidden
+        >
+          Обновить данные
+        </button>
+        <div id="bookings-list" class="bookings__list" data-testid="bookings-list">
+          <p class="empty">Загружаем заявки...</p>
+        </div>
+      </section>
     </main>
+    <footer class="footer">
+      <strong>Робополка</strong>
+      <p>
+        Учебный проект / Все комплекты и данные вымышлены.<br />Не вводите реальные персональные
+        данные.
+      </p>
+      <span>Тема 22 / Робототехника</span>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

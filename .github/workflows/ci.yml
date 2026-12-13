@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Загрузка проекта
+        uses: actions/checkout@v6
+
+      - name: Установка Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Установка зависимостей
+        run: npm ci
+
+      - name: Проверка проекта
+        run: npm run check
+  docker:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      IMAGE: ghcr.io/devf-2/robopolka
+
+    steps:
+      - name: Загрузка проекта
+        uses: actions/checkout@v6
+
+      - name: Сборка Docker-образа
+        run: docker build -t $IMAGE:${{ github.sha }} .
+
+      - name: Авторизация в GitHub Container Registry
+        if: github.ref == 'refs/heads/master'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Публикация Docker-образа
+        if: github.ref == 'refs/heads/master'
+        run: |
+          docker push $IMAGE:${{ github.sha }}
+          docker tag $IMAGE:${{ github.sha }} $IMAGE:latest
+          docker push $IMAGE:latest
