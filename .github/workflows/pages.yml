@@ -1,0 +1,43 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Загрузка проекта
+        uses: actions/checkout@v6
+
+      - name: Проверка файлов
+        run: |
+          test -s pages/index.html
+          test -s docs/screenshots/catalog.png
+          test -s docs/screenshots/bookings.png
+
+      - name: Копирование скриншотов
+        run: cp -r docs/screenshots pages/
+
+      - name: Настройка Pages
+        uses: actions/configure-pages@v5
+
+      - name: Подготовка страницы
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: pages
+
+      - name: Публикация страницы
+        id: deployment
+        uses: actions/deploy-pages@v5
