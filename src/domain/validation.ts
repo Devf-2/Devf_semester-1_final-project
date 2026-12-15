@@ -28,10 +28,11 @@ export function isEmail(value: unknown): value is string {
   )
 }
 
-export const MAX_QUANTITY = 5
+export const MAX_QUANTITY = 3
+const STORED_MAX_QUANTITY = 5
 
-export function isQuantity(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_QUANTITY
+export function isQuantity(value: unknown, max = MAX_QUANTITY): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= max
 }
 
 export function isCatalogItem(value: unknown): value is CatalogItem {
@@ -60,18 +61,18 @@ export function isItem(value: unknown): value is Item {
   )
 }
 
-function hasBookingFields(value: Record<string, unknown>): boolean {
+function hasBookingFields(value: Record<string, unknown>, max = MAX_QUANTITY): boolean {
   return (
     textBetween(value.itemId, 1, 200) &&
     textBetween(value.name, 2, 60) &&
     isEmail(value.email) &&
-    isQuantity(value.quantity) &&
+    isQuantity(value.quantity, max) &&
     (value.comment === undefined ||
       (typeof value.comment === 'string' && value.comment.length <= 200))
   )
 }
 
-// В API разрешены только эти поля; строковое количество сервер не преобразует.
+
 export function isBookingInput(value: unknown): value is BookingInput {
   if (!isRecord(value)) return false
   const allowed = ['itemId', 'name', 'email', 'quantity', 'comment']
@@ -81,7 +82,7 @@ export function isBookingInput(value: unknown): value is BookingInput {
 export function isBooking(value: unknown): value is Booking {
   return (
     isRecord(value) &&
-    hasBookingFields(value) &&
+    hasBookingFields(value, STORED_MAX_QUANTITY) &&
     typeof value.comment === 'string' &&
     textBetween(value.id, 1, 200) &&
     (value.status === 'active' || value.status === 'cancelled') &&
@@ -120,7 +121,6 @@ export function validateForm(form: FormData, itemId: string): FormResult {
   if (!itemId) errors.itemId = 'Сначала выберите комплект.'
   if (!textBetween(name, 2, 60)) errors.name = 'Введите имя: от 2 до 60 символов.'
   if (!isEmail(email)) errors.email = 'Введите email в формате name@example.com, до 120 символов.'
-  // Сначала проверяем непустую строку; Number("") ошибочно дал бы 0.
   const quantity =
     typeof rawQuantity === 'string' && /^\d+$/.test(rawQuantity.trim())
       ? Number(rawQuantity.trim())
@@ -129,7 +129,6 @@ export function validateForm(form: FormData, itemId: string): FormResult {
   if (typeof comment !== 'string' || comment.length > 200)
     errors.comment = 'Комментарий - до 200 символов.'
   if (Object.keys(errors).length > 0) return { ok: false, errors }
-  // Проверки typeof нужны и здесь для сужения типов после сбора всех ошибок.
   if (typeof name !== 'string' || typeof email !== 'string' || typeof comment !== 'string') {
     return { ok: false, errors: { name: 'Поля должны содержать текст.' } }
   }

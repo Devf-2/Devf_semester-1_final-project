@@ -1,7 +1,7 @@
 import type { Draft } from '../models/types.ts'
 import { isDraft } from '../domain/validation.ts'
 
-const KEY = 'robopolka:draft:v1'
+const KEY = 'robopolka:draft:v1:defense'
 
 export function loadDraft(): Draft | null {
   const raw = localStorage.getItem(KEY)

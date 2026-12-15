@@ -67,7 +67,7 @@
           </div>
           <div class="filters">
             <div class="field filters__search">
-              <label for="search">Поиск по названию</label
+              <label for="search">Поиск по названию или описанию</label
               ><input
                 id="search"
                 type="search"
@@ -173,9 +173,8 @@
                 <p id="error-quantity" class="field__error" data-testid="error-quantity"></p>
               </div>
               <div class="field">
-                <label for="comment"
-                  >Комментарий <span class="field__optional">необязательно</span></label
-                ><textarea
+                <label for="comment">Комментарий: <span id="comment-count">0 / 200</span></label>
+                <textarea
                   id="comment"
                   name="comment"
                   rows="3"
@@ -186,14 +185,20 @@
                 ></textarea>
                 <p id="error-comment" class="field__error" data-testid="error-comment"></p>
               </div>
-              <button id="submit" class="button button--primary" type="submit" data-testid="submit">
-                Забронировать комплект
-              </button>
               <div class="booking-form__actions">
-                <button id="save-draft" class="text-button" type="button" data-testid="save-draft">
-                  Сохранить черновик</button
-                ><button id="clear-form" class="text-button" type="button" data-testid="clear-form">
+                <button
+                  id="submit"
+                  class="button button--primary"
+                  type="submit"
+                  data-testid="submit"
+                >
+                  Забронировать комплект
+                </button>
+                <button id="clear-form" class="text-button" type="button" data-testid="clear-form">
                   Очистить форму
+                </button>
+                <button id="save-draft" class="text-button" type="button" data-testid="save-draft">
+                  Сохранить черновик
                 </button>
               </div>
               <p

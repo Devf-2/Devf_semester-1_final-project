@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { canReserve, getRemaining } from '../src/domain/availability.ts'
 import {
+  isBooking,
   isBookingInput,
   isDraft,
   isFilters,
@@ -50,7 +51,7 @@ describe('U1: чистый расчёт остатка', () => {
 describe('U2: границы количества', () => {
   test.each([
     [1, 5, true],
-    [5, 5, true],
+    [5, 5, false],
     [0, 5, false],
     [2.5, 5, false],
     [6, 8, false],
@@ -83,9 +84,12 @@ describe('U3: неизвестные данные и FormData', () => {
       },
     })
   })
-  test.each(['', ' ', '0', '2.5', '6', 'NaN', '0x2', '2e0'])('отклоняет количество %j', (value) => {
-    expect(validateForm(form(value), 'a').ok).toBe(false)
-  })
+  test.each(['', ' ', '0', '2.5', '4', '6', 'NaN', '0x2', '2e0'])(
+    'отклоняет количество %j',
+    (value) => {
+      expect(validateForm(form(value), 'a').ok).toBe(false)
+    },
+  )
   test('вместо имени нельзя передать файл', () => {
     const data = form('1')
     data.set('name', new Blob(['name']))
@@ -108,6 +112,11 @@ describe('U3: неизвестные данные и FormData', () => {
     expect(isBookingInput({ ...data, email: 'a@b@c.d' })).toBe(false)
     expect(isBookingInput({ ...data, name: ' ' })).toBe(false)
     expect(isBookingInput(null)).toBe(false)
+  })
+  test('старые заявки на 4 и 5 комплектов по-прежнему читаются', () => {
+    expect(isBooking({ ...booking, quantity: 4 })).toBe(true)
+    expect(isBooking({ ...booking, quantity: 5 })).toBe(true)
+    expect(isBooking({ ...booking, quantity: 6 })).toBe(false)
   })
   test('хранилища и HTTP проходят runtime-проверку', () => {
     expect(isFilters({ search: '', category: 'unknown' })).toBe(false)

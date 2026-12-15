@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
 import { canReserve, getRemaining } from '../src/domain/availability.ts'
-import { isBookingInput, isRecord } from '../src/domain/validation.ts'
+import { isBookingInput, isRecord, MAX_QUANTITY } from '../src/domain/validation.ts'
 
 class HttpError extends Error {
   constructor(status, code, message) {
@@ -104,7 +104,7 @@ export function createApp(storage, distDir) {
           throw new HttpError(
             400,
             'VALIDATION_ERROR',
-            'Проверьте комплект, имя, email, количество и комментарий. Лишние поля запрещены.',
+            `Проверьте комплект, имя, email и комментарий. Количество должно быть целым числом от 1 до ${MAX_QUANTITY}. Лишние поля запрещены.`,
           )
         if (
           request.method === 'PATCH' &&
@@ -117,7 +117,6 @@ export function createApp(storage, distDir) {
           )
       }
 
-      // После чтения тела до записи нет await: чтение, расчёт и запись идут последовательно.
       const data = storage.read()
       if (route.kind === 'items') {
         send(

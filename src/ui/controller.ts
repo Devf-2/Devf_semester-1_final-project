@@ -28,6 +28,19 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : 'Неизвестная ошибка. Попробуйте обновить данные.'
 }
 
+function statusLabel(status: Booking['status']): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
+}
+
+async function loadCatalog(): Promise<Item[]> {
+  try {
+    return await getItems()
+  } catch (error) {
+    const reason = message(error).replace(/[.!?]+$/, '')
+    throw new Error(`Не удалось загрузить каталог: ${reason}. Повторите попытку.`, { cause: error })
+  }
+}
+
 export function start(): void {
   const form = element('booking-form')
   const categoryElement = element('category')
@@ -45,6 +58,10 @@ export function start(): void {
   const quantity = input('quantity')
   const search = input('search')
   const fields = { name, email, quantity, comment }
+  const updateCommentCount = () => {
+    element('comment-count').textContent = `${comment.value.length} / ${comment.maxLength}`
+  }
+  comment.addEventListener('input', updateCommentCount)
   element('quantity-hint').textContent = `От 1 до ${MAX_QUANTITY} комплектов в одной заявке`
 
   let items: Item[] = []
@@ -54,7 +71,7 @@ export function start(): void {
   let loaded = false
   let loading = false
   let saving = false
-  // Map хранит компонент по id: при выборе не пересоздаём кнопку с фокусом.
+
   const cards = new Map<string, ItemCard>()
 
   function storageWarning(text: string): void {
@@ -63,7 +80,7 @@ export function start(): void {
     target.textContent = text
   }
 
-  // Результат операции показываем там, где пользователь её начал.
+
   function feedback(
     area: 'form' | 'bookings',
     text: string,
@@ -113,7 +130,8 @@ export function start(): void {
     const query = filters.search.trim().toLocaleLowerCase('ru')
     const visible = items.filter(
       (item) =>
-        item.title.toLocaleLowerCase('ru').includes(query) &&
+        (item.title.toLocaleLowerCase('ru').includes(query) ||
+          item.description.toLocaleLowerCase('ru').includes(query)) &&
         (!filters.category || item.category === filters.category),
     )
     element('result-count').textContent = loaded ? `${visible.length} из ${items.length}` : ''
@@ -167,7 +185,7 @@ export function start(): void {
       const status = document.createElement('span')
       status.dataset.testid = 'booking-status'
       status.className = `booking__status${booking.status === 'cancelled' ? ' booking__status--cancelled' : ''}`
-      status.textContent = booking.status === 'active' ? 'Активна' : 'Отменена'
+      status.textContent = statusLabel(booking.status)
       content.append(title, meta, status)
       if (booking.comment) {
         const note = document.createElement('p')
@@ -215,8 +233,7 @@ export function start(): void {
     target.classList.remove('toolbar__message--error')
     target.textContent = 'Обновляем каталог и заявки...'
     try {
-      // Применяем оба ответа вместе, чтобы список и каталог были согласованы.
-      const [nextItems, nextBookings] = await Promise.all([getItems(), getBookings()])
+      const [nextItems, nextBookings] = await Promise.all([loadCatalog(), getBookings()])
       items = nextItems
       bookings = nextBookings
       loaded = true
@@ -240,7 +257,10 @@ export function start(): void {
       return true
     } catch (error) {
       target.classList.add('toolbar__message--error')
-      target.textContent = `${message(error)} ${loaded ? 'Показаны последние загруженные данные. ' : ''}Нажмите "Обновить данные".`
+      target.textContent =
+        error instanceof ApiError
+          ? `${message(error)} ${loaded ? 'Показаны последние загруженные данные. ' : ''}Нажмите "Обновить данные".`
+          : message(error)
       if (!loaded) {
         renderCatalog()
         renderBookings()
@@ -270,7 +290,7 @@ export function start(): void {
     category.value = ''
     persistFilters()
   })
-  element('items').addEventListener('item-select', (event) => {
+  element('items').addEventListener('defense-select', (event) => {
     if (saving || loading || !(event instanceof CustomEvent) || typeof event.detail !== 'string')
       return
     if (!items.some((item) => item.id === event.detail)) return
@@ -336,6 +356,7 @@ export function start(): void {
 
   button('clear-form').addEventListener('click', () => {
     form.reset()
+    updateCommentCount()
     selectedId = ''
     clearDraft()
     showErrors({})
@@ -363,7 +384,6 @@ export function start(): void {
       else element('error-itemId').focus()
       return
     }
-    // Пока пользователь заполнял форму, остаток мог измениться. Его проверит сервер.
     setBusy(true)
     feedback('bookings', '')
     feedback('form', 'Сохраняем заявку на сервере...')
@@ -371,6 +391,7 @@ export function start(): void {
     try {
       await createBooking(result.data)
       form.reset()
+      updateCommentCount()
       clearDraft()
       feedback('form', 'Заявка сохранена. Обновляем данные...')
       const updated = await refresh()
@@ -457,5 +478,6 @@ export function start(): void {
       'Черновик повреждён или недоступен. Можно заполнить форму заново; другие данные браузера не изменены.',
     )
   }
+  updateCommentCount()
   void refresh()
 }

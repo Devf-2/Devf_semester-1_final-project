@@ -6,6 +6,7 @@
 
 ## Документация
 - [Страница проекта](https://devf-2.github.io/Devf_semester-1_final-project/).
+- [Выпуск v0.1.1](https://github.com/Devf-2/Devf_semester-1_final-project/releases/tag/v0.1.1).
 - [ТЗ проекта](<docs/ТЗ проекта.md>): цель, сценарии и принятые решения.
 - [Проверки проекта](<docs/Проверки проекта.md>): фактические результаты, условия и ограничения.
 - Исходное задание: [требования](docs/Требования.md), [API](<docs/Данные и API.md>),
@@ -130,7 +131,7 @@ docker compose up -d
 
 ## Запуск готового Docker образа
 
-После публикации образа в GitHub Container Registry:
+Загрузка и запуск образа из GitHub Container Registry:
 
 ```powershell
 docker pull ghcr.io/devf-2/robopolka:latest
