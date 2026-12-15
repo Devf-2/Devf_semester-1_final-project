@@ -46,12 +46,23 @@ test('S01: seed, 12 комплектов, три категории и ёмко�
   expect((await request('/api/bookings')).body).toEqual([])
 })
 
+test('лимит защиты: 3 комплекта разрешены, 4 отклоняются даже при достаточном остатке', async () => {
+  const data = { ...valid, itemId: 'item-b' }
+  const created = await request('/api/bookings', 'POST', { ...data, quantity: 3 })
+  expect(created.status).toBe(201)
+  const rejected = await request('/api/bookings', 'POST', { ...data, quantity: 4 })
+  expect(rejected.status).toBe(400)
+  expect(rejected.body.error.code).toBe('VALIDATION_ERROR')
+  expect(rejected.body.error.message).toContain('от 1 до 3')
+  expect((await request('/api/bookings')).body).toEqual([created.body])
+})
+
 test('S06 + S11: вся последовательность лимита, повторная отмена и перезапуск', async () => {
-  const first = await request('/api/bookings', 'POST', { ...valid, quantity: 4 })
+  const first = await request('/api/bookings', 'POST', { ...valid, quantity: 3 })
   expect(first.status).toBe(201)
   expect(first.body.name).toBe('Ученик')
   expect(first.body.comment).toBe('')
-  expect((await request('/api/bookings', 'POST', valid)).status).toBe(201)
+  expect((await request('/api/bookings', 'POST', { ...valid, quantity: 2 })).status).toBe(201)
   const before = readFileSync(dataFile, 'utf8')
   const conflict = await request('/api/bookings', 'POST', valid)
   expect(conflict.status).toBe(409)
@@ -65,8 +76,8 @@ test('S06 + S11: вся последовательность лимита, по�
   expect(cancelled.status).toBe(200)
   expect(cancelled.body.createdAt).toBe(first.body.createdAt)
   expect((await request(path, 'PATCH', { status: 'cancelled' })).body).toEqual(cancelled.body)
-  expect((await request('/api/items/item-a')).body.remaining).toBe(4)
-  expect((await request('/api/bookings', 'POST', { ...valid, quantity: 2 })).status).toBe(201)
+  expect((await request('/api/items/item-a')).body.remaining).toBe(3)
+  expect((await request('/api/bookings', 'POST', valid)).status).toBe(201)
   await close()
   await open(createStorage(dataFile, seedFile))
   const rows = (await request('/api/bookings')).body
@@ -138,7 +149,6 @@ test('S12: повреждённый файл не заменяется seed, с�
 test('S12: реальный отказ записи временного файла не меняет базу', async () => {
   storage.read()
   const before = readFileSync(dataFile, 'utf8')
-  // Каталог на месте временного файла детерминированно запрещает запись и на Windows.
   mkdirSync(`${dataFile}.tmp`)
   const result = await request('/api/bookings', 'POST', valid)
   expect(result.status).toBe(500)
